@@ -1,0 +1,49 @@
+﻿TITLE: 中央空调销售管理系统代码方案-第二阶段-核心实体与枚举
+版本：V1.0
+日期：2026-03-25
+说明：本阶段已生成可落地的 Java 实体与状态枚举代码，基于 Java 17 + Spring Boot + MyBatis-Plus 设计，后续可直接衔接 DTO、Service、Controller 与业务实现。
+
+H1: 1. 已生成的基础类
+- common/entity/BaseEntity.java：统一审计字段、逻辑删除、乐观锁版本字段。
+
+H1: 2. 已生成的状态枚举
+- enums/RequestStatusEnum.java：申请状态枚举。
+- enums/ApprovalStatusEnum.java：审核状态枚举。
+- enums/OrderStatusEnum.java：订单状态枚举。
+- enums/OutboundStatusEnum.java：出库状态枚举。
+- enums/ReceiptStatusEnum.java：回款状态枚举。
+
+H1: 3. 已生成的核心实体
+H2: 3.1 系统实体
+- entity/sys/SysUser.java：用户实体。
+
+H2: 3.2 主数据实体
+- entity/md/MdCustomer.java：客户实体。
+- entity/md/MdProject.java：项目实体。
+- entity/md/MdProduct.java：产品实体。
+
+H2: 3.3 业务实体
+- entity/biz/InvStock.java：库存实体。
+- entity/biz/BizSaleRequest.java：销售申请主表实体。
+- entity/biz/BizSaleRequestItem.java：销售申请明细实体。
+- entity/biz/BizRequestApproval.java：审核记录实体。
+- entity/biz/BizFinalOrder.java：最终订单主表实体。
+- entity/biz/BizFinalOrderItem.java：最终订单明细实体。
+- entity/biz/FinReceiptRecord.java：回款记录实体。
+
+H1: 4. 本阶段关键设计点
+- 严格区分销售申请实体、审核记录实体、最终订单实体，避免数据混用。
+- BaseEntity 统一承载 createdBy、createdAt、updatedBy、updatedAt、version、deleted。
+- 所有关键表使用 MyBatis-Plus 注解，便于后续直接接 Mapper。
+- 状态字段保持 Integer 存储，业务语义由枚举统一解释。
+- 库存实体单独建模，确保库存变动逻辑后续只基于最终订单和出库流程实现。
+
+H1: 5. 待确认事项
+- 是否需要补充审核明细实体，例如 BizRequestApprovalItem，用于逐行记录经理调整后的价格和数量。建议增加，待确认。
+- 是否需要单独仓库实体 MdWarehouse。本阶段库存实体已预留 warehouseId，待第三阶段前补齐主数据。
+- 是否需要统一金额和数量精度常量。本阶段按数据库设计使用 BigDecimal，待后续工具层补充。
+
+H1: 6. 下一阶段建议继续生成的内容
+- 第三阶段：DTO / VO 设计。
+- 优先生成 CreateSaleRequestDTO、SubmitSaleRequestDTO、ApproveSaleRequestDTO、ConfirmFinalOrderDTO、CreateReceiptDTO、OrderQueryDTO、ReportQueryDTO。
+- 同时生成列表页和详情页 VO，避免后续 Controller 直接返回 Entity。
